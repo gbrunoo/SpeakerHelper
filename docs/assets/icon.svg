@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title">
+  <title id="title">SpeakerHelper app icon</title>
+  <defs>
+    <linearGradient id="tile" x1="160" y1="80" x2="860" y2="960" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f0eef2"/>
+    </linearGradient>
+    <linearGradient id="bubble" x1="400" y1="300" x2="740" y2="810" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff3344"/>
+      <stop offset="1" stop-color="#d9081b"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="218" fill="url(#tile)"/>
+  <rect x="33" y="33" width="958" height="958" rx="217" fill="none" stroke="#171419" stroke-opacity=".08" stroke-width="2"/>
+  <path d="M810 810 453.9 778.9A300 300 0 1 1 778.9 453.9Z" fill="url(#bubble)"/>
+  <path d="M335 565C385 470 440 435 480 470C520 505 575 505 630 390" fill="none" stroke="#fff" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
