@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Pen stroke across the bubble: two cubic segments with matching tangents at the join, so there is no kink. -->
+  <path d="M335 565 C 385 470, 440 435, 480 470 C 520 505, 575 505, 630 390" fill="none" stroke="#ffffff" stroke-width="68" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

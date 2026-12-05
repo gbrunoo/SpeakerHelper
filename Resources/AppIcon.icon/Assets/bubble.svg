@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Step bubble: circle with a tip; the sides are the tangent lines from the tip. Flat, no shading: the system adds the glass. -->
+  <path d="M810 810 L453.9 778.9 A300 300 0 1 1 778.9 453.9 Z" fill="#e81123"/>
+</svg>
