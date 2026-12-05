@@ -120,7 +120,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Check out the validated revision
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
@@ -148,7 +148,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out the validated revision
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 1
@@ -194,7 +194,9 @@ jobs:
           printf '%s\n' "$signature" | grep -q '^Signature=adhoc$'
 ```
 
-The checkout action is pinned to a full commit SHA rather than a floating tag. The Xcode path and build are asserted in both jobs so an image migration cannot silently change the compiler or icon tooling.
+The checkout action is pinned to a full commit SHA rather than a floating tag. The pin is `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1), the current official release confirmed through the [actions/checkout latest-release metadata](https://api.github.com/repos/actions/checkout/releases/latest). Its [v7.0.1 tag ref](https://api.github.com/repos/actions/checkout/git/ref/tags/v7.0.1) resolves directly to that commit, and its [action.yml at v7.0.1](https://github.com/actions/checkout/blob/v7.0.1/action.yml) declares `runs.using: node24`. This replaces v4.2.2, which declares the Node 20 runtime and is no longer supported on GitHub-hosted runners because GitHub [removed Node 20 from Actions runners on September 23, 2026](https://blog.github.com/changelog/2026-09-23-node-20-is-no-longer-available-in-github-actions/). The Xcode path and build are asserted in both jobs so an image migration cannot silently change the compiler or icon tooling.
+
+Source facts above were rephrased for compliance with licensing restrictions.
 
 ## Components and Interfaces
 

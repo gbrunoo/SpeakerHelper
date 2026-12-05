@@ -12,7 +12,7 @@ Implement the approved validation-only CI design: one `CI` workflow with exactly
   - Set workflow-level `permissions` to `contents: read`, with no write permissions, secrets, release actions, deployment credentials, or artifact uploads.
   - Set the concurrency group to `${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}` and cancel in-progress runs only for pull requests.
   - Set `DEVELOPER_DIR` to `/Applications/Xcode_26.3.app/Contents/Developer` and use `macos-15` for both jobs. Do not use `macos-latest`, a floating Xcode selection, or a third-party Xcode setup action.
-  - In each job, check out `actions/checkout` pinned to commit `11bd71901bbe5b1630ceea73d27597364c9af683` (v4.2.2), using ref `${{ github.event.pull_request.head.sha || github.sha }}`, `fetch-depth: 1`, and `persist-credentials: false`.
+  - In each job, check out `actions/checkout` pinned to commit `3d3c42e5aac5ba805825da76410c181273ba90b1` (v7.0.1, which declares the Node 24 runtime), using ref `${{ github.event.pull_request.head.sha || github.sha }}`, `fetch-depth: 1`, and `persist-credentials: false`.
   - _Requirements: 2.1, 2.9, 3.1, 3.2, 3.3, 3.4_
 
 - [ ] 2. Implement `Test_Check` as a direct Swift test gate
