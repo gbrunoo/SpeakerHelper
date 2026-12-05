@@ -1,0 +1,83 @@
+# SpeakerHelper settings.
+# Changes apply the next time you open draw mode. Hotkeys need a restart.
+# Colours: "#rrggbb" or a name like "red". Bad values are written to
+# the log (menu bar icon > Open Log) and replaced by the default.
+
+[hotkey]
+# Modifiers: ctrl, alt (= option), shift, cmd. Keys: a-z, 0-9, f1-f20, space, tab,
+# return, escape, arrows (up/down/left/right), and - = [ ] ; ' , . / ` \
+# Keys are physical positions of a US keyboard: on AZERTY "2" is the "é 2" key.
+draw = "ctrl+2"               # opens / closes draw mode
+quit = "ctrl+alt+shift+q"     # stops SpeakerHelper
+
+[pen]
+color = "#e81123"             # colour at start
+width = 5                     # line width in points at start (mouse wheel, + / - change it)
+min_width = 1                 # smallest width the wheel allows
+max_width = 60                # largest width the wheel allows
+width_step = 1                # change per wheel notch or + / - press
+smoothing = 2                 # freehand, after you let go: 0 = raw, 1-6 = smoother (Chaikin passes)
+stabilizer = 1                # freehand, while drawing: 0 = off, 1-20 = less hand shake (pen lags more)
+min_point_distance = 2        # points; ignore mouse moves smaller than this
+
+[colors]                      # key in draw mode -> colour. One letter, not s t e w k.
+r = "#e81123"                 # red
+g = "#16c60c"                 # green
+b = "#0078d4"                 # blue
+o = "#ff8c00"                 # orange
+y = "#fff100"                 # yellow
+p = "#e3008c"                 # pink
+
+[arrow]                       # Ctrl+Shift+drag
+head_length = 4.0             # head length = this x line width
+head_width = 3.5              # head width = this x line width
+head_min = 14                 # points; minimum head size, so thin arrows still show a head
+head_at = "start"             # "start" = head where you click, tail where you let go; "end" = the opposite
+
+[text]                        # T
+font_family = "Helvetica Neue"  # any installed font: "Helvetica Neue", "SF Pro", "Avenir Next"...
+bold = true                   # bold text
+size = 36                     # text size in points at start (mouse wheel while typing)
+min_size = 10                 # smallest size
+max_size = 200                # largest size
+size_step = 4                 # change per wheel notch
+
+[steps]                       # S, then click = numbered bubble; click and drag = teardrop that points
+radius = 22                   # bubble radius in points at start (mouse wheel in steps mode)
+min_radius = 10               # smallest radius
+max_radius = 80               # largest radius
+radius_step = 2               # change per wheel notch
+fill = ""                     # bubble colour; "" = current pen colour
+text_color = "#ffffff"        # number colour
+outline_color = "#ffffff"     # ring colour (only if outline_width > 0)
+outline_width = 0             # ring width in points; 0 = no outline
+font_family = "Helvetica Neue"  # font for the number
+font_bold = true              # bold number
+font_scale = 1.1              # number size compared to the radius
+start_at = 1                  # first number
+pointer_at = "start"          # drag: "start" = tip where you click, bubble where you let go; "end" = the opposite
+shadow = true                 # soft drop shadow under the bubble
+shadow_color = "#000000"      # shadow colour
+shadow_opacity = 0.35         # 0 - 1
+shadow_blur = 3.0             # blur radius in points
+shadow_offset_x = 1.0         # points, + = right
+shadow_offset_y = 2.0         # points, + = down
+
+[board]
+whiteboard = "#ffffff"        # W toggles this background
+blackboard = "#1e1e1e"        # K toggles this background
+
+[export]                      # Ctrl+S / Ctrl+C (or Cmd+S / Cmd+C)
+copy_to_clipboard = true      # put the PNG on the clipboard
+save_folder = ""              # also save a PNG here, e.g. "~/Pictures/SpeakerHelper"; "" = do not save
+filename = "speakerhelper_%Y-%m-%d_%H-%M-%S.png"   # strftime pattern for the saved file
+supersample = 3               # 1 = fast, 2-4 = smoother edges in the copied image
+exit_after_save = false       # leave draw mode right after copying
+
+[behavior]
+monitor = "cursor"            # "cursor" = screen under the mouse, "all" = every screen (needs "Displays have separate Spaces" off)
+right_click_exits = true      # right-click leaves draw mode
+show_hints = true             # small label top-left (mode, size, "Copied")
+hint_seconds = 1.5            # how long the label stays
+cursor = "crosshair"          # CSS cursor: crosshair, default, cell, pointer...
+tray_icon = true              # menu bar icon (needs a restart); false = Dock icon instead
