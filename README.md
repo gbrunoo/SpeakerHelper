@@ -4,6 +4,16 @@ ZoomIt-style draw-on-screen for presenters, as a native macOS menu bar app
 (AppKit + SwiftUI, no dependencies). Same keys, same `config.toml` and same
 Settings as the Electron version, at about 1 MB on disk and ~55 MB in memory.
 
+## Website
+The GitHub Pages landing page is in `docs/index.html`; it is self-contained and has no
+external assets. Preview it locally with:
+```
+python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
+```
+`.github/workflows/pages.yml` publishes the site on pushes to `app-source` or `main`.
+For the first deployment, set **Settings → Pages → Build and deployment → Source** to
+**GitHub Actions**.
+
 ## Build and install
 ```
 ./build-app.sh             # dist/SpeakerHelper.app (release, arm64, ad-hoc signed)

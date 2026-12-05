@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SpeakerHelper — Draw on the moment</title>
+  <meta name="description" content="SpeakerHelper is a tiny, native macOS menu bar app for drawing, annotating, and explaining over anything on your screen.">
+  <meta name="theme-color" content="#f7f5f2">
+  <meta property="og:title" content="SpeakerHelper — Your screen is the canvas">
+  <meta property="og:description" content="Draw, point, number, and explain over anything. A fast, native macOS annotation tool with zero dependencies.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gbrunoo.github.io/SpeakerHelper/">
+  <meta property="og:image" content="https://gbrunoo.github.io/SpeakerHelper/assets/icon.svg">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f7f5f2;
+      --surface: #ffffff;
+      --ink: #19161a;
+      --muted: #676169;
+      --line: rgba(25, 22, 26, .11);
+      --red: #e81123;
+      --red-dark: #c90b1b;
+      --orange: #ff8c00;
+      --blue: #0078d4;
+      --green: #109d08;
+      --dark: #1b191d;
+      --dark-muted: #b9b2bc;
+      --radius: 24px;
+      --shadow: 0 24px 70px rgba(34, 25, 30, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    img, svg { display: block; }
+    .container { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 100;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: white;
+      transform: translateY(-150%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid transparent;
+      background: rgba(247, 245, 242, .82);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+    }
+    .nav { height: 74px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: -.02em; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 3px 10px rgba(30, 20, 25, .12); }
+    .nav-links { display: flex; align-items: center; gap: 30px; margin-left: auto; }
+    .nav-links a { color: var(--muted); font-size: 14px; font-weight: 550; text-decoration: none; }
+    .nav-links a:hover { color: var(--ink); }
+    .github-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .65);
+      font-size: 14px;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .github-link:hover { background: white; border-color: rgba(25, 22, 26, .22); }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      align-items: center;
+      gap: 64px;
+      min-height: 660px;
+      padding-block: 74px 86px;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: 620px;
+      height: 620px;
+      top: -140px;
+      right: -220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 140, 0, .12), rgba(232, 17, 35, .045) 46%, transparent 70%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 22px;
+      color: var(--red-dark);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      max-width: 650px;
+      margin-bottom: 26px;
+      font-size: clamp(52px, 6.4vw, 82px);
+      line-height: .99;
+      letter-spacing: -.065em;
+      font-weight: 780;
+    }
+    h1 .accent { color: var(--red); }
+    .hero-copy > p {
+      max-width: 570px;
+      margin-bottom: 32px;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.65;
+      letter-spacing: -.012em;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button {
+      display: inline-flex;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 20px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { border-color: var(--ink); background: var(--ink); color: white; box-shadow: 0 8px 22px rgba(25, 22, 26, .17); }
+    .button-primary:hover { background: #302b32; box-shadow: 0 11px 28px rgba(25, 22, 26, .22); }
+    .button-secondary { background: rgba(255, 255, 255, .68); }
+    .button-secondary:hover { background: white; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 7px; }
+    .hero-meta span::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: #999198; }
+
+    .demo-wrap { position: relative; padding: 20px 0 34px; }
+    .demo-window {
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 22px;
+      background: var(--dark);
+      box-shadow: 0 36px 90px rgba(40, 24, 32, .25), 0 3px 12px rgba(40, 24, 32, .12);
+      transform: rotate(1.5deg);
+    }
+    .window-bar { height: 46px; display: flex; align-items: center; gap: 7px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .window-dot { width: 9px; height: 9px; border-radius: 50%; background: #504a52; }
+    .window-dot:first-child { background: #ff5f57; }
+    .window-dot:nth-child(2) { background: #febc2e; }
+    .window-dot:nth-child(3) { background: #28c840; }
+    .window-title { margin-left: 9px; color: #a9a2ac; font-size: 11px; letter-spacing: .01em; }
+    .drawing-badge { display: flex; align-items: center; gap: 6px; margin-left: auto; color: #ff8b94; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .09em; }
+    .drawing-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--red); box-shadow: 0 0 0 4px rgba(232, 17, 35, .13); }
+    .demo-canvas { position: relative; min-height: 370px; overflow: hidden; background: #f4f1ed; }
+    .demo-slide { position: absolute; inset: 0; padding: 45px 38px; color: #242025; }
+    .slide-kicker { color: #8c8388; font-size: 9px; font-weight: 800; letter-spacing: .18em; }
+    .demo-slide h2 { max-width: 310px; margin: 15px 0 14px; font-size: 35px; line-height: 1.07; letter-spacing: -.045em; }
+    .demo-slide p { max-width: 235px; color: #7c7479; font-size: 12px; line-height: 1.6; }
+    .slide-bars { display: grid; gap: 8px; width: 160px; margin-top: 28px; }
+    .slide-bars span { height: 5px; border-radius: 5px; background: #e4dfe0; }
+    .slide-bars span:nth-child(2) { width: 75%; }
+    .slide-bars span:nth-child(3) { width: 88%; }
+    .annotations { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .demo-note { position: absolute; right: 36px; top: 58px; color: var(--red); font-size: 15px; font-weight: 750; transform: rotate(-4deg); }
+    .demo-step { position: absolute; right: 47px; bottom: 45px; width: 82px; height: 82px; overflow: visible; filter: drop-shadow(0 4px 5px rgba(169, 7, 20, .25)); }
+    .demo-step text { font-family: inherit; font-size: 21px; font-weight: 800; }
+    .tool-hud { display: flex; align-items: center; gap: 5px; margin: 13px auto 15px; width: max-content; padding: 6px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: #2a262c; box-shadow: 0 7px 20px rgba(0,0,0,.2); }
+    .tool { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 8px; color: #aaa3ad; font-size: 13px; font-weight: 700; }
+    .tool.active { background: var(--red); color: white; }
+    .tool-separator { width: 1px; height: 19px; margin-inline: 3px; background: rgba(255,255,255,.12); }
+    .tool-size { padding-inline: 6px; color: #aaa3ad; font-size: 10px; }
+    .export-toast { position: absolute; right: -20px; bottom: 0; display: flex; align-items: center; gap: 11px; padding: 12px 15px; border: 1px solid rgba(25,22,26,.08); border-radius: 13px; background: rgba(255,255,255,.95); box-shadow: 0 12px 32px rgba(36,25,31,.15); font-size: 12px; font-weight: 700; }
+    .toast-check { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #e7f7e5; color: var(--green); }
+    .export-toast kbd { margin-left: 5px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); color: var(--muted); font: 10px inherit; }
+
+    .facts { border-block: 1px solid var(--line); background: rgba(255,255,255,.38); }
+    .facts-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .fact { padding: 30px 32px; border-right: 1px solid var(--line); }
+    .fact:first-child { padding-left: 0; }
+    .fact:last-child { border-right: 0; }
+    .fact strong { display: block; margin-bottom: 2px; font-size: 25px; line-height: 1.25; letter-spacing: -.04em; }
+    .fact span { color: var(--muted); font-size: 13px; }
+
+    .section { padding-block: 104px; }
+    .section-heading { max-width: 690px; margin-bottom: 46px; }
+    .section-heading.center { margin-inline: auto; text-align: center; }
+    .section-heading h2 {
+      margin-bottom: 16px;
+      font-size: clamp(36px, 4.4vw, 54px);
+      line-height: 1.06;
+      letter-spacing: -.052em;
+    }
+    .section-heading p { margin-bottom: 0; color: var(--muted); font-size: 17px; }
+    .feature-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+    .feature {
+      position: relative;
+      grid-column: span 4;
+      min-height: 265px;
+      overflow: hidden;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.72);
+    }
+    .feature.wide { grid-column: span 8; }
+    .feature-icon { display: grid; width: 42px; height: 42px; margin-bottom: 34px; place-items: center; border-radius: 12px; background: #f2ecec; color: var(--red); }
+    .feature:nth-child(2) .feature-icon { background: #fff2df; color: #c96a00; }
+    .feature:nth-child(3) .feature-icon { background: #e8f2fb; color: var(--blue); }
+    .feature:nth-child(4) .feature-icon { background: #f0eafb; color: #8246c7; }
+    .feature h3 { margin-bottom: 9px; font-size: 20px; line-height: 1.25; letter-spacing: -.025em; }
+    .feature p { max-width: 480px; margin-bottom: 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+    .mini-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 25px; }
+    .mini-tool { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: white; color: #514b52; font-size: 11px; font-weight: 650; }
+    kbd { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+    .mini-tool kbd { min-width: 21px; padding: 1px 5px; border: 1px solid #ded9dc; border-bottom-width: 2px; border-radius: 5px; background: #faf9fa; color: var(--ink); text-align: center; font-size: 10px; font-weight: 750; }
+    .native-mark { position: absolute; right: 27px; bottom: 23px; color: rgba(25,22,26,.055); font-size: 82px; font-weight: 850; letter-spacing: -.09em; transform: rotate(-8deg); }
+
+    .flow { border-block: 1px solid var(--line); background: #efedea; }
+    .flow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+    .flow-step { position: relative; padding: 8px 42px 0 0; }
+    .flow-step + .flow-step { padding-left: 42px; border-left: 1px solid var(--line); }
+    .step-number { display: block; margin-bottom: 30px; color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+    .flow-step h3 { margin-bottom: 10px; font-size: 22px; letter-spacing: -.03em; }
+    .flow-step p { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+    .big-key { display: inline-flex; align-items: center; gap: 5px; margin-top: 22px; }
+    .big-key kbd { display: grid; min-width: 37px; height: 37px; place-items: center; padding-inline: 9px; border: 1px solid #d5cfd3; border-bottom-width: 3px; border-radius: 8px; background: white; font-size: 16px; font-weight: 650; box-shadow: 0 3px 8px rgba(30,20,25,.04); }
+
+    .shortcuts-section { background: var(--dark); color: white; }
+    .shortcuts-section .section-heading p { color: var(--dark-muted); }
+    .shortcut-layout { display: grid; grid-template-columns: .82fr 1.18fr; gap: 80px; align-items: start; }
+    .shortcut-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+    .shortcut { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .shortcut span { color: #d0c9d1; font-size: 13px; }
+    .shortcut kbd { flex: none; color: white; font-size: 12px; font-weight: 700; }
+    .settings-note { margin-top: 28px; padding: 20px; border: 1px solid rgba(255,255,255,.1); border-radius: 15px; color: var(--dark-muted); font-size: 13px; }
+    .settings-note strong { color: white; }
+
+    .install-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: 70px; align-items: center; }
+    .install-copy h2 { margin-bottom: 18px; font-size: clamp(36px, 4.4vw, 52px); line-height: 1.06; letter-spacing: -.05em; }
+    .install-copy p { color: var(--muted); font-size: 16px; }
+    .requirements { margin: 26px 0 0; padding: 0; list-style: none; }
+    .requirements li { position: relative; margin: 9px 0; padding-left: 23px; color: #4e484f; font-size: 13px; }
+    .requirements li::before { content: "✓"; position: absolute; left: 0; color: var(--green); font-weight: 800; }
+    .code-card { overflow: hidden; border-radius: 18px; background: #211e23; box-shadow: var(--shadow); }
+    .code-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.09); color: #9f97a2; font-size: 11px; }
+    .copy-button { padding: 4px 9px; border: 1px solid rgba(255,255,255,.15); border-radius: 6px; background: transparent; color: #d5ced7; cursor: pointer; font-size: 10px; }
+    .copy-button:hover { background: rgba(255,255,255,.08); }
+    pre { margin: 0; padding: 25px; overflow-x: auto; color: #f1edf2; font: 13px/2 "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+    .prompt { color: #ff7280; user-select: none; }
+    .comment { color: #827a85; }
+    .install-note { margin-top: 15px; color: var(--muted); font-size: 12px; }
+
+    .final-cta { padding: 0 0 90px; }
+    .cta-card { position: relative; overflow: hidden; padding: 62px 40px; border-radius: 28px; background: var(--red); color: white; text-align: center; }
+    .cta-card::before, .cta-card::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.17); border-radius: 50%; }
+    .cta-card::before { width: 380px; height: 380px; top: -260px; left: -80px; }
+    .cta-card::after { width: 480px; height: 480px; right: -180px; bottom: -390px; }
+    .cta-card h2 { position: relative; z-index: 1; margin-bottom: 13px; font-size: clamp(34px, 4.5vw, 52px); line-height: 1.08; letter-spacing: -.05em; }
+    .cta-card p { position: relative; z-index: 1; margin-bottom: 26px; color: rgba(255,255,255,.82); }
+    .cta-card .button { position: relative; z-index: 1; border-color: white; background: white; color: var(--red-dark); }
+    .site-footer { padding: 0 0 34px; }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding-top: 25px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+    .footer-links { display: flex; gap: 22px; }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 980px) {
+      .hero { gap: 34px; }
+      .hero-copy > p { font-size: 17px; }
+      .demo-slide h2 { font-size: 29px; }
+      .feature { grid-column: span 6; }
+      .feature.wide { grid-column: span 6; }
+      .shortcut-layout, .install-grid { gap: 42px; }
+    }
+    @media (max-width: 780px) {
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; min-height: 0; padding-block: 64px 66px; }
+      .hero-copy { text-align: center; }
+      .hero-copy > p { margin-inline: auto; }
+      .eyebrow, .actions, .hero-meta { justify-content: center; }
+      .demo-wrap { width: min(560px, 100%); margin-inline: auto; }
+      .facts-grid { grid-template-columns: 1fr 1fr; }
+      .fact:nth-child(2) { border-right: 0; }
+      .fact:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .fact:nth-child(3) { padding-left: 0; }
+      .section { padding-block: 76px; }
+      .flow-grid { grid-template-columns: 1fr; gap: 38px; }
+      .flow-step, .flow-step + .flow-step { padding: 0 0 0 26px; border-left: 2px solid var(--line); }
+      .step-number { margin-bottom: 12px; }
+      .shortcut-layout, .install-grid { grid-template-columns: 1fr; }
+      .shortcut-layout { gap: 38px; }
+    }
+    @media (max-width: 540px) {
+      .container { width: min(100% - 30px, 1160px); }
+      .nav { height: 66px; }
+      .github-link { padding: 7px 11px; }
+      .github-link span { display: none; }
+      h1 { font-size: clamp(45px, 14vw, 62px); }
+      .hero-copy > p { font-size: 16px; }
+      .actions .button { flex: 1; padding-inline: 13px; }
+      .demo-canvas { min-height: 310px; }
+      .demo-slide { padding: 34px 25px; }
+      .demo-slide h2 { max-width: 245px; font-size: 25px; }
+      .demo-note { right: 22px; top: 47px; font-size: 12px; }
+      .demo-step { right: 28px; bottom: 32px; }
+      .export-toast { right: 8px; }
+      .fact { padding: 24px 18px; }
+      .fact strong { font-size: 22px; }
+      .feature, .feature.wide { grid-column: span 12; min-height: 0; }
+      .feature-icon { margin-bottom: 24px; }
+      .shortcut-list { grid-template-columns: 1fr; }
+      pre { padding: 20px 16px; font-size: 11px; }
+      .cta-card { padding: 46px 22px; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .demo-window { animation: arrive .8s cubic-bezier(.2,.75,.25,1) both; }
+      .export-toast { animation: arrive .65s .35s cubic-bezier(.2,.75,.25,1) both; }
+      @keyframes arrive {
+        from { opacity: 0; translate: 0 18px; }
+        to { opacity: 1; translate: 0 0; }
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="#top" aria-label="SpeakerHelper home">
+        <img src="assets/icon.svg" alt="" width="34" height="34">
+        SpeakerHelper
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#shortcuts">Shortcuts</a>
+        <a href="#install">Install</a>
+      </div>
+      <a class="github-link" href="https://github.com/gbrunoo/SpeakerHelper" aria-label="View SpeakerHelper on GitHub">
+        <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.87c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero container" id="top">
+      <div class="hero-copy">
+        <div class="eyebrow">Native macOS annotation</div>
+        <h1>Your screen is the <span class="accent">canvas.</span></h1>
+        <p>Draw, point, number, and explain over anything. SpeakerHelper lives in your menu bar, appears when the idea strikes, and gets out of the way.</p>
+        <div class="actions">
+          <a class="button button-primary" href="#install">
+            Build for macOS
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="button button-secondary" href="https://github.com/gbrunoo/SpeakerHelper">Explore the source</a>
+        </div>
+        <div class="hero-meta" aria-label="Product details">
+          <span>macOS 14+</span>
+          <span>Apple silicon</span>
+          <span>Free &amp; open source</span>
+        </div>
+      </div>
+
+      <div class="demo-wrap" aria-label="Illustration of SpeakerHelper annotating a presentation">
+        <div class="demo-window">
+          <div class="window-bar">
+            <span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span>
+            <span class="window-title">Product story — Keynote</span>
+            <span class="drawing-badge">Drawing</span>
+          </div>
+          <div class="demo-canvas">
+            <div class="demo-slide">
+              <span class="slide-kicker">THE BIG IDEA</span>
+              <h2>Ideas land better when you can see them.</h2>
+              <p>A clear visual can turn a good explanation into one everyone remembers.</p>
+              <div class="slide-bars" aria-hidden="true"><span></span><span></span><span></span></div>
+            </div>
+            <svg class="annotations" viewBox="0 0 520 370" fill="none" aria-hidden="true">
+              <path d="M268 260C310 235 332 195 353 153" stroke="#e81123" stroke-width="5" stroke-linecap="round"/>
+              <path d="m353 151-3 25m3-25-23 10" stroke="#e81123" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="280" y="71" width="177" height="59" rx="5" stroke="#0078d4" stroke-width="3" stroke-dasharray="7 5"/>
+            </svg>
+            <span class="demo-note">This is the point!</span>
+            <svg class="demo-step" viewBox="0 0 80 80" aria-hidden="true">
+              <path d="M70 70 L21.7 49.3 A21 21 0 1 1 49.3 21.7 Z" fill="var(--red)"/>
+              <text x="30" y="31" text-anchor="middle" dominant-baseline="central" fill="#fff">1</text>
+            </svg>
+          </div>
+          <div class="tool-hud" aria-hidden="true">
+            <span class="tool active">✎</span>
+            <span class="tool">↗</span>
+            <span class="tool">T</span>
+            <span class="tool">①</span>
+            <span class="tool-separator"></span>
+            <span class="tool-size">5 pt&nbsp; · &nbsp;⌃2</span>
+          </div>
+        </div>
+        <div class="export-toast">
+          <span class="toast-check">✓</span>
+          Copied to clipboard
+          <kbd>⌘C</kbd>
+        </div>
+      </div>
+    </section>
+
+    <section class="facts" aria-label="Product facts">
+      <div class="container facts-grid">
+        <div class="fact"><strong>~1 MB</strong><span>on disk</span></div>
+        <div class="fact"><strong>~55 MB</strong><span>in memory</span></div>
+        <div class="fact"><strong>Zero</strong><span>dependencies</span></div>
+        <div class="fact"><strong>100%</strong><span>native Swift</span></div>
+      </div>
+    </section>
+
+    <section class="section container" id="features">
+      <div class="section-heading">
+        <div class="eyebrow">Small app. Full toolkit.</div>
+        <h2>Everything you need to make a point.</h2>
+        <p>No modes to configure and no document to save first. Press the shortcut and start explaining.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature wide">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="m4 19 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 19Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m13.5 7.5 3 3" stroke="currentColor" stroke-width="1.7"/></svg>
+          </div>
+          <h3>A complete annotation kit</h3>
+          <p>Smooth freehand ink, arrows, boxes, ellipses, editable text, and numbered callouts. Draw over any app on the screen under your pointer, or span every display.</p>
+          <div class="mini-tools" aria-label="Available drawing tools">
+            <span class="mini-tool"><kbd>✎</kbd> Pen</span>
+            <span class="mini-tool"><kbd>↗</kbd> Arrow</span>
+            <span class="mini-tool"><kbd>T</kbd> Text</span>
+            <span class="mini-tool"><kbd>S</kbd> Steps</span>
+            <span class="mini-tool"><kbd>W</kbd> Whiteboard</span>
+            <span class="mini-tool"><kbd>K</kbd> Blackboard</span>
+          </div>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13H11l-1 9 8.5-11H12l1-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Native, not wrapped</h3>
+          <p>Built with Swift, AppKit, SwiftUI, and Core Graphics. No Electron runtime, background services, or third-party packages.</p>
+          <span class="native-mark" aria-hidden="true">Swift</span>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.7"/><path d="M9 15V9l6 6V9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3>Number the journey</h3>
+          <p>Drop numbered bubbles as you talk. Drag one into a teardrop callout, undo a step to reuse its number, and keep the explanation moving.</p>
+        </article>
+        <article class="feature wide">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="7" y="3.5" width="10" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M10 7.5h4M10 11h4M10 14.5h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Export without extra work</h3>
+          <p>Copy a full-resolution PNG to the clipboard, save it to a folder, or both. Exports are supersampled for clean edges, and leaving draw mode is always one key away.</p>
+          <div class="mini-tools">
+            <span class="mini-tool"><kbd>⌘C</kbd> Copy PNG</span>
+            <span class="mini-tool"><kbd>⌘S</kbd> Export</span>
+            <span class="mini-tool"><kbd>esc</kbd> Done</span>
+          </div>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Quietly configurable</h3>
+          <p>Tune colors, widths, fonts, smoothing, hotkeys, export behavior, and more in native Settings or a comment-preserving TOML file.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 21h8M12 18v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Ready for your setup</h3>
+          <p>Use the display under your pointer or every connected screen. Start at login, keep the menu bar icon, and grant only Screen Recording access.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="flow">
+      <div class="section container">
+        <div class="section-heading center">
+          <div class="eyebrow">From thought to shared</div>
+          <h2>Three moves. No detours.</h2>
+        </div>
+        <div class="flow-grid">
+          <article class="flow-step">
+            <span class="step-number">01 — SUMMON</span>
+            <h3>Press the shortcut</h3>
+            <p>SpeakerHelper captures the current screen and puts a drawing layer above your work.</p>
+            <div class="big-key" aria-label="Control plus 2"><kbd>⌃</kbd><kbd>2</kbd></div>
+          </article>
+          <article class="flow-step">
+            <span class="step-number">02 — EXPLAIN</span>
+            <h3>Mark the moment</h3>
+            <p>Sketch, point with an arrow, add a note, or place numbered steps while everyone watches.</p>
+            <div class="big-key" aria-label="T for text"><kbd>T</kbd><kbd>S</kbd></div>
+          </article>
+          <article class="flow-step">
+            <span class="step-number">03 — SHARE</span>
+            <h3>Take it with you</h3>
+            <p>Copy the annotated screen as a PNG, save it to disk, and drop straight back into the conversation.</p>
+            <div class="big-key" aria-label="Command C"><kbd>⌘</kbd><kbd>C</kbd></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shortcuts-section" id="shortcuts">
+      <div class="container shortcut-layout">
+        <div class="section-heading">
+          <div class="eyebrow">Keep your hands on the idea</div>
+          <h2>The mouse draws. The keyboard flies.</h2>
+          <p>Start with one shortcut. Pick up the rest as you go.</p>
+        </div>
+        <div>
+          <div class="shortcut-list">
+            <div class="shortcut"><span>Open / close draw mode</span><kbd>⌃ 2</kbd></div>
+            <div class="shortcut"><span>Freehand stroke</span><kbd>Drag</kbd></div>
+            <div class="shortcut"><span>Straight line / arrow</span><kbd>⇧ / ⌃⇧ Drag</kbd></div>
+            <div class="shortcut"><span>Rectangle</span><kbd>⌃ Drag</kbd></div>
+            <div class="shortcut"><span>Ellipse</span><kbd>Tab Drag</kbd></div>
+            <div class="shortcut"><span>Text</span><kbd>T</kbd></div>
+            <div class="shortcut"><span>Numbered steps</span><kbd>S</kbd></div>
+            <div class="shortcut"><span>Undo / redo</span><kbd>⌘ Z / ⌘ Y</kbd></div>
+            <div class="shortcut"><span>Clear the canvas</span><kbd>E</kbd></div>
+            <div class="shortcut"><span>Copy / save PNG</span><kbd>⌘ C / ⌘ S</kbd></div>
+            <div class="shortcut"><span>Exit draw mode</span><kbd>esc</kbd></div>
+          </div>
+          <p class="settings-note"><strong>Control works too.</strong> Use Ctrl in place of Command for draw-mode shortcuts. Colors, widths, fonts, hotkeys, and export behavior can all be changed in Settings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="install">
+      <div class="install-grid">
+        <div class="install-copy">
+          <div class="eyebrow">Open source. Easy to build.</div>
+          <h2>Make your next explanation stick.</h2>
+          <p>Build the app from source, install it in Applications, then press <strong>Control + 2</strong> whenever you need to draw.</p>
+          <ul class="requirements">
+            <li>macOS 14 or later on Apple silicon</li>
+            <li>Xcode or Command Line Tools with Swift 6</li>
+            <li>Screen &amp; System Audio Recording permission on first launch</li>
+          </ul>
+        </div>
+        <div>
+          <div class="code-card">
+            <div class="code-top">
+              <span>Build and install</span>
+              <button class="copy-button" type="button" data-copy="git clone --branch app-source https://github.com/gbrunoo/SpeakerHelper.git&#10;cd SpeakerHelper&#10;./build-app.sh --install" aria-label="Copy build commands">Copy</button>
+            </div>
+            <pre><code><span class="comment"># Clone the app source</span>
+<span class="prompt">$</span> git clone --branch app-source \
+    https://github.com/gbrunoo/SpeakerHelper.git
+<span class="prompt">$</span> cd SpeakerHelper
+
+<span class="comment"># Build and install in /Applications</span>
+<span class="prompt">$</span> ./build-app.sh --install</code></pre>
+          </div>
+          <p class="install-note">The build is ad-hoc signed for local use. Rebuilding can make macOS ask for Screen Recording permission again.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta container">
+      <div class="cta-card">
+        <h2>Your next idea deserves more than words.</h2>
+        <p>Draw it. Number it. Share it. Then get back to work.</p>
+        <a class="button" href="https://github.com/gbrunoo/SpeakerHelper">Get SpeakerHelper on GitHub</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer container">
+    <div class="footer-inner">
+      <span>© <span id="year">2026</span> SpeakerHelper · GPLv3 licensed</span>
+      <div class="footer-links">
+        <a href="https://github.com/gbrunoo/SpeakerHelper/blob/app-source/README.md">Documentation</a>
+        <a href="https://github.com/gbrunoo/SpeakerHelper/issues">Feedback</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    document.querySelectorAll("[data-copy]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const text = button.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const area = document.createElement("textarea");
+          area.value = text;
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand("copy");
+          area.remove();
+        }
+        button.textContent = "Copied";
+        setTimeout(() => { button.textContent = "Copy"; }, 1800);
+      });
+    });
+  </script>
+</body>
+</html>
