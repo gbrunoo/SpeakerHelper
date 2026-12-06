@@ -192,6 +192,7 @@
     .slide-bars span:nth-child(2) { width: 75%; }
     .slide-bars span:nth-child(3) { width: 88%; }
     .annotations { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .demo-selection { position: absolute; right: 24px; top: 48px; width: 177px; height: 59px; border: 2px dashed var(--blue); border-radius: 5px; pointer-events: none; }
     .demo-note { position: absolute; right: 36px; top: 58px; color: var(--red); font-size: 15px; font-weight: 750; transform: rotate(-4deg); }
     .demo-step { position: absolute; right: 47px; bottom: 45px; width: 82px; height: 82px; overflow: visible; filter: drop-shadow(0 4px 5px rgba(169, 7, 20, .25)); }
     .demo-step text { font-family: inherit; font-size: 21px; font-weight: 800; }
@@ -332,6 +333,7 @@
       .demo-canvas { min-height: 310px; }
       .demo-slide { padding: 34px 25px; }
       .demo-slide h2 { max-width: 245px; font-size: 25px; }
+      .demo-selection { right: 12px; top: 37px; width: 160px; height: 54px; }
       .demo-note { right: 22px; top: 47px; font-size: 12px; }
       .demo-step { right: 28px; bottom: 32px; }
       .export-toast { right: 8px; }
@@ -416,8 +418,8 @@
             <svg class="annotations" viewBox="0 0 520 370" fill="none" aria-hidden="true">
               <path d="M268 260C310 235 332 195 353 153" stroke="#e81123" stroke-width="5" stroke-linecap="round"/>
               <path d="m353 151-3 25m3-25-23 10" stroke="#e81123" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="280" y="71" width="177" height="59" rx="5" stroke="#0078d4" stroke-width="3" stroke-dasharray="7 5"/>
             </svg>
+            <div class="demo-selection" aria-hidden="true"></div>
             <span class="demo-note">This is the point!</span>
             <svg class="demo-step" viewBox="0 0 80 80" aria-hidden="true">
               <path d="M70 70 L21.7 49.3 A21 21 0 1 1 49.3 21.7 Z" fill="var(--red)"/>
